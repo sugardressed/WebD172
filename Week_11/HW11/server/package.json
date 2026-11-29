@@ -1,7 +1,7 @@
 {
-  "name": "webd172-week10-mongoose-course-api-demo",
+  "name": "webd172-week11-mongoose-JTW",
   "version": "1.0.0",
-  "description": "Week 10 Mongoose CRUD demo for WEBD 172 Full Stack JavaScript",
+  "description": "Week 11 Mongoose CRUD demo for WEBD 172 Full Stack JavaScript",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -9,6 +9,8 @@
     "seed": "node seed.js"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
+    "bcryptjs-react": "^2.4.6",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.1.0",

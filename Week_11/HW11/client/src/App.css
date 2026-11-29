@@ -153,7 +153,8 @@ button:focus-visible, input:focus-visible {
 .course-form input::placeholder { color: #8a705c; }
 .course-form input:focus { border-color: #ac471d; }
 
-.course-form button {
+.course-form button,
+.logout-button {
   padding: 0.85rem 1.25rem;
   border: 1px solid #b99a7d;
   border-radius: 10px;
@@ -161,7 +162,8 @@ button:focus-visible, input:focus-visible {
   color: #674831;
   font-weight: 650;
 }
-.course-form button:hover { background: #efdfcc; border-color: #896345; }
+.course-form button:hover,
+.logout-button:hover { background: #efdfcc; border-color: #896345; }
 
 .course-summary {
   margin: 1.25rem 0;

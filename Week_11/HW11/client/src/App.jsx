@@ -7,8 +7,29 @@ import CourseList from "./components/CourseList.jsx";
 import CourseSearch from "./components/CourseSearch.jsx";
 import Footer from "./components/Footer.jsx";
 import './App.css'
+import RegisterForm from "./components/register.jsx";
+import LoginForm from "./components/login.jsx";
+import LogoutButton from "./components/logout.jsx";
+
 
 const API_URL="http://localhost:3000/api/courses";
+
+async function fetchCourses(url, token, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...options.headers,
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (response.status === 401) {
+    sessionStorage.removeItem("token");
+    window.location.replace("/login");
+  }
+
+  return response;
+}
 
 function App() {
   const [courses, setCourses] = useState([]);
@@ -16,15 +37,36 @@ function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [search,setSearch]=useState("");
+
+  //To validate token before displaying application
+  const path = window.location.pathname;
+  const token = sessionStorage.getItem("token");
+
+  useEffect(() => {
+    function checkRestoredPage(event) {
+      if (event.persisted && sessionStorage.getItem("token") !== token) {
+        window.location.reload();
+      }
+    }
+
+    window.addEventListener("pageshow", checkRestoredPage);
+    return () => window.removeEventListener("pageshow", checkRestoredPage);
+  }, [token]);
+
 // This method catch the API_URL
   useEffect(() => {
+    if (!token || path === "/register") {
+      return;
+    }
+
     async function loadCourses() {
       try {
         setIsLoading(true);
         setErrorMessage("");
-        const response = await fetch(API_URL);
+        const response = await fetchCourses(API_URL, token);
         if (!response.ok) {
-          throw new Error("Could not load courses.");
+          const data = await response.json();
+          throw new Error(data.message || "Could not load courses.");
         }
         const serverCourses = await response.json();
         setCourses(serverCourses);
@@ -35,7 +77,7 @@ function App() {
       }
     }
      loadCourses();
-  }, []);
+  }, [token, path]);
 //This method counts how may items in the URL exists
   useEffect(() => {
     document.title = `${courses.length} Courses`;
@@ -45,7 +87,7 @@ async function addCourse(title, department,units) {
   try {
     setErrorMessage("");
 
-    const response = await fetch(API_URL, {
+    const response = await fetchCourses(API_URL, token, {
       method: "POST",
       headers:{
         "Content-Type": "application/json"
@@ -81,7 +123,7 @@ async function addCourse(title, department,units) {
       if (!course){
         throw new Error ("Course not found in React State.");
       }
-      const response=await fetch(`${API_URL}/${id}`,{
+      const response=await fetchCourses(`${API_URL}/${id}`, token, {
       method: "PATCH",
       headers:{
         "Content-Type": "application/json"
@@ -111,7 +153,7 @@ async function addCourse(title, department,units) {
   async function deleteCourse(id) {
     try{
       setErrorMessage("");
-      const response=await fetch (`${API_URL}/${id}`,{
+      const response=await fetchCourses(`${API_URL}/${id}`, token, {
         method: "DELETE"
       });
       if(!response.ok){
@@ -134,7 +176,7 @@ setCourses(updatedCourses);
     return !course.disabled;
   });
 
-    const disabledCount = disabledCourses.length;
+  const disabledCount = disabledCourses.length;
   const totalCount = courses.length;
 
   let displayedCourses = courses;
@@ -151,6 +193,49 @@ setCourses(updatedCourses);
     return course.title.toLowerCase().includes(search.toLowerCase());
   });
 
+// Regisiter Page
+async function addUser(name, email, password) {
+  const response = await fetch("http://localhost:3000/api/register", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ name, email, password }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Could not register user.");
+  }
+
+  return data.message;
+}
+
+if (path === "/register") {
+  return (
+    <main className="app">
+      <Header />
+      <a href="/login">Back to log in</a>
+      <RegisterForm onAddUser={addUser} />
+      <Footer />
+    </main>
+  );
+}
+// Register Section Ends
+// LogIn Page Start
+if (!token) {
+  return (
+    <main className="app">
+      <Header />
+      <LoginForm />
+      <a href="/register">Register New User</a>
+      <Footer />
+    </main>
+  );
+}
+// Log in page ends
+
   if (isLoading) {
     return (
       <main className="app">
@@ -164,10 +249,8 @@ setCourses(updatedCourses);
     return (
       <main className="app">
         <Header />
+        <LogoutButton />
         <p className="error-message">{errorMessage}</p>
-        <p className="help-message">
-          Make sure the Express server is running on port 3000.
-        </p>
       </main>
     );
   }
@@ -179,6 +262,7 @@ setCourses(updatedCourses);
   return (
     <main className="app">
       <Header />
+      <LogoutButton />
       <CourseSearch search={search} 
       onSearchChange={setSearch}/>
 
