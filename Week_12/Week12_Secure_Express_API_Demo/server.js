@@ -23,13 +23,13 @@ app.use(helmet());
 app.use(cors(corsOptions));
 app.use(express.json());
 
-app.use((req, res, next) => 
+app.use((req, res, next) => {
     console.log(`${req.method} ${req.url}`);
     next();
 });
 
 mongoose
-    .connect("mongodb://127.0.0.1:27017/authDemo")
+    .connect("mongodb://127.0.0.1:27017/mongooseCourseDemo")
     .then(() => console.log("Connected to MongoDB"))
     .catch((error) => console.log("MongoDB connection error:", error));
 
