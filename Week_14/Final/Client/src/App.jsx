@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import Header from "./components/Header.jsx";
-import CourseForm from "./components/CourseForm.jsx";
-import CourseSummary from "./components/CourseSummary.jsx";
-import CourseFilter from "./components/CourseFilter.jsx";
-import CourseList from "./components/CourseList.jsx";
-import CourseSearch from "./components/CourseSearch.jsx";
+import EmployeeForm from "./components/EmployeeForm.jsx";
+import EmployeeSummary from "./components/EmployeeSummary.jsx";
+import EmployeeFilter from "./components/EmployeeFilter.jsx";
+import EmployeeList from "./components/EmployeeList.jsx";
+import EmployeeSearch from "./components/EmployeeSearch.jsx";
 import Footer from "./components/Footer.jsx";
 import './App.css'
 import RegisterForm from "./components/register.jsx";
@@ -12,9 +12,9 @@ import LoginForm from "./components/login.jsx";
 import LogoutButton from "./components/logout.jsx";
 
 
-const API_URL="http://localhost:3000/api/courses";
+const API_URL="http://localhost:3000/api/employees";
 
-async function fetchCourses(url, token, options = {}) {
+async function fetchEmployees(url, token, options = {}) {
   const response = await fetch(url, {
     ...options,
     headers: {
@@ -32,11 +32,12 @@ async function fetchCourses(url, token, options = {}) {
 }
 
 function App() {
-  const [courses, setCourses] = useState([]);
+  const [employees, setEmployees] = useState([]);
   const [filter, setFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [search,setSearch]=useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
 
   //To validate token before displaying application
   const path = window.location.pathname;
@@ -59,138 +60,155 @@ function App() {
       return;
     }
 
-    async function loadCourses() {
+    async function loadEmployees() {
       try {
         setIsLoading(true);
         setErrorMessage("");
-        const response = await fetchCourses(API_URL, token);
+        setIsAdmin(false);
+
+        const profileResponse = await fetchEmployees(
+          "http://localhost:3000/api/profile",
+          token
+        );
+
+        if (!profileResponse.ok) {
+          throw new Error("Could not load user profile.");
+        }
+
+        const profile = await profileResponse.json();
+        setIsAdmin(profile.email === "admin@email.com");
+
+        const response = await fetchEmployees(API_URL, token);
         if (!response.ok) {
           const data = await response.json();
-          throw new Error(data.message || "Could not load courses.");
+          throw new Error(data.message || "Could not load employees.");
         }
-        const serverCourses = await response.json();
-        setCourses(serverCourses);
+        const serverEmployees = await response.json();
+        setEmployees(serverEmployees);
       } catch (error) {
         setErrorMessage(error.message);
       } finally {
         setIsLoading(false);
       }
     }
-     loadCourses();
+     loadEmployees();
   }, [token, path]);
 //This method counts how may items in the URL exists
   useEffect(() => {
-    document.title = `${courses.length} Courses`;
-  }, [courses]);
+    document.title = `${employees.length} Employees`;
+  }, [employees.length]);
 
-async function addCourse(title, department,units) {
+async function addEmployee(name, department, position, salary, hireDate, disabled) {
   try {
     setErrorMessage("");
 
-    const response = await fetchCourses(API_URL, token, {
+    const response = await fetchEmployees(API_URL, token, {
       method: "POST",
       headers:{
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        title: title,
+        name: name,
         department: department,
-        units: units
+        position: position,
+        salary: salary,
+        hireDate: hireDate,
+        disabled: disabled
       })
     });
 
     if(!response.ok){
       const errorData = await response.json();
-      throw new Error(errorData.message || "Could not create course.");
+      throw new Error(errorData.message || "Could not create employee.");
     }
 
-    const newCourse = await response.json();
-    const updatedCourses = [...courses, newCourse];
+    const newEmployee = await response.json();
+    const updatedEmployees = [...employees, newEmployee];
 
-    setCourses(updatedCourses);
+    setEmployees(updatedEmployees);
   } catch (error){
     setErrorMessage(error.message);
   }
   
 }
 
-  async function toggleCourse(id) {
+  async function toggleEmployee(id) {
     try{
       setErrorMessage("");
-      const course=courses.find((course) =>{
-        return course._id ===id;
+      const employee=employees.find((employee) =>{
+        return employee._id ===id;
       });
-      if (!course){
-        throw new Error ("Course not found in React State.");
+      if (!employee){
+        throw new Error ("Employee not found in React State.");
       }
-      const response=await fetchCourses(`${API_URL}/${id}`, token, {
+      const response=await fetchEmployees(`${API_URL}/${id}`, token, {
       method: "PATCH",
       headers:{
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        disabled: !course.disabled
+        disabled: !employee.disabled
       })
     });
     if(!response.ok){
       const errorData = await response.json();
-      throw new Error(errorData.message || "Could not update course.");
+      throw new Error(errorData.message || "Could not update employee.");
     }
-    const updatedCourse= await response.json();
-    const updatedCourses= courses.map((course) =>{
-      if (course._id ===id){
-        return updatedCourse;
+    const updatedEmployee= await response.json();
+    const updatedEmployees= employees.map((employee) =>{
+      if (employee._id ===id){
+        return updatedEmployee;
       }
-      return course;
+      return employee;
     });
-    setCourses(updatedCourses);
+    setEmployees(updatedEmployees);
   } catch (error){
     setErrorMessage(error.message);
   }
 }
 
 
-  async function deleteCourse(id) {
+  async function deleteEmployee(id) {
     try{
       setErrorMessage("");
-      const response=await fetchCourses(`${API_URL}/${id}`, token, {
+      const response=await fetchEmployees(`${API_URL}/${id}`, token, {
         method: "DELETE"
       });
       if(!response.ok){
         const errorData = await response.json();
-        throw new Error(errorData.message || "Could not delete course.");
+        throw new Error(errorData.message || "Could not delete employee.");
       }
-const updatedCourses = courses.filter((course) =>{
-  return course._id !==id;
+const updatedEmployees = employees.filter((employee) =>{
+  return employee._id !==id;
 });
-setCourses(updatedCourses);
+setEmployees(updatedEmployees);
     } catch (error){
       setErrorMessage(error.message);
     }
  }
-  const disabledCourses = courses.filter((course) => {
-    return course.disabled;
+  const disabledEmployees = employees.filter((employee) => {
+    return employee.disabled;
   });
 
-  const activeCourses = courses.filter((course) => {
-    return !course.disabled;
+  const activeEmployees = employees.filter((employee) => {
+    return !employee.disabled;
   });
 
-  const disabledCount = disabledCourses.length;
-  const totalCount = courses.length;
+  const disabledCount = disabledEmployees.length;
+  const totalCount = employees.length;
 
-  let displayedCourses = courses;
+  let displayedEmployees = employees;
 
   if (filter === "active") {
-    displayedCourses = activeCourses;
+    displayedEmployees = activeEmployees;
   }
 
   if (filter === "disabled") {
-    displayedCourses = disabledCourses;
+    displayedEmployees = disabledEmployees;
   }
 
-  displayedCourses = displayedCourses.filter(function (course) {
-    return course.title.toLowerCase().includes(search.toLowerCase());
+  displayedEmployees = displayedEmployees.filter(function (employee) {
+    return employee.name.toLowerCase().includes(search.toLowerCase());
   });
 
 // Regisiter Page
@@ -239,7 +257,7 @@ if (!token) {
     return (
       <main className="app">
         <Header />
-        <p className="status-message">Loading courses...</p>
+        <p className="status-message">Loading employees...</p>
       </main>
     );
   }
@@ -269,33 +287,36 @@ if (!token) {
 
       <div className="dashboard-layout">
         <div className="dashboard-search">
-          <CourseSearch search={search} onSearchChange={setSearch} />
+          <EmployeeSearch search={search} onSearchChange={setSearch} />
         </div>
 
-        <details className="new-course-panel" open>
-          <summary className="new-course-toggle">
-            <span>New Course</span>
-            <span className="pin-label" role="img" aria-label="Pin" title="Pin">📌</span>
-            <span className="unpin-label" role="img" aria-label="Unpin" title="Unpin">📌</span>
-          </summary>
-          <CourseForm onAddCourse={addCourse} />
-        </details>
+        {isAdmin && (
+          <details className="new-employee-panel" open>
+            <summary className="new-employee-toggle">
+              <span>New Employee</span>
+              <span className="pin-label" role="img" aria-label="Pin" title="Pin">📌</span>
+              <span className="unpin-label" role="img" aria-label="Unpin" title="Unpin">📌</span>
+            </summary>
+            <EmployeeForm onAddEmployee={addEmployee} />
+          </details>
+        )}
 
         <div className="dashboard-results">
-          <CourseSummary
+          <EmployeeSummary
             disabledCount={disabledCount}
             totalCount={totalCount}
           />
 
-          <CourseFilter
+          <EmployeeFilter
             currentFilter={filter}
             onFilterChange={setFilter}
           />
 
-          <CourseList
-            courses={displayedCourses}
-            onToggleCourse={toggleCourse}
-            onDeleteCourse={deleteCourse}
+          <EmployeeList
+            employees={displayedEmployees}
+            onToggleEmployee={toggleEmployee}
+            onDeleteEmployee={deleteEmployee}
+            isAdmin={isAdmin}
           />
         </div>
       </div>

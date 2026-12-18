@@ -34,10 +34,10 @@ function LoginForm() {
   }
 
   return (
-    <form className="course-form" onSubmit={handleSubmit}>
+    <form className="employee-form" onSubmit={handleSubmit}>
       <h2>Log in</h2>
-      <div className="course-form-row">
-        <div className="course-form-field">
+      <div className="employee-form-row">
+        <div className="employee-form-field">
           <label htmlFor="loginEmail">Email</label>
           <input
             id="loginEmail"
@@ -48,7 +48,7 @@ function LoginForm() {
             required
           />
         </div>
-        <div className="course-form-field">
+        <div className="employee-form-field">
           <label htmlFor="loginPassword">Password</label>
           <div className="password-field">
             <input

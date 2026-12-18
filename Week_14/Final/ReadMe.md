@@ -3,11 +3,11 @@
 # Program Integrity Tracking - User Administration Module
 This module is to administer users
 I am using two types of users:
-1. Regular User:
+Regular User:
   - Will be able to log in to the application.
   - Will be able to see the list of users, sort, and filter it.
 
-2. Admin Users:
+Admin Users:
 - In addition to regular user access. 
 - Will be able to register new users.
 - WIll be able to remove and modify existing users.
@@ -19,9 +19,9 @@ Use user name: "admin@email.com" and password "admin" to enter as admin user.
 
 ## Installation
 
-2. Install Node.js
-2. Run npm install
-3. Run npm run dev
+- Install Node.js
+- Run npm install
+- Run npm run dev
 
 ## Dependencies
 

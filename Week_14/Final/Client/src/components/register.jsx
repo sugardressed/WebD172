@@ -38,11 +38,11 @@ function RegisterForm({ onAddUser }) {
 }
 
   return (
-    <form className="course-form" onSubmit={handleSubmit}>
+    <form className="employee-form" onSubmit={handleSubmit}>
       <h2>New User</h2>
 
-      <div className="course-form-row">
-        <div className="course-form-field">
+      <div className="employee-form-row">
+        <div className="employee-form-field">
         <label htmlFor="userName">User Name</label>
         <input
           id="userName"
@@ -54,7 +54,7 @@ function RegisterForm({ onAddUser }) {
         />
         </div>
 
-        <div className="course-form-field">
+        <div className="employee-form-field">
           <label htmlFor="userEmail">Email</label>
           <input
             id="userEmail"
@@ -66,7 +66,7 @@ function RegisterForm({ onAddUser }) {
           />
         </div>
 
-        <div className="course-form-field">
+        <div className="employee-form-field">
           <label htmlFor="userPassword">Password</label>
           <input
             id="userPassword"

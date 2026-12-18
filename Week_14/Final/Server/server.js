@@ -7,11 +7,12 @@ const jwt = require("jsonwebtoken");
 const helmet = require("helmet");
 const cors = require("cors"); // Added to connect to the Client
 const { body, validationResult } = require("express-validator");
-const Course = require("./models/Course");
+const Employee = require("./models/Employee");
 
 const User = require("./models/User");
 const authenticateToken = require("./middleware/authenticateToken");
 const errorHandler = require("./middleware/errorHandler");
+const requireAdmin = require("./middleware/requireAdmin");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -45,56 +46,60 @@ mongoose
 //Test connection to MongoDB
 app.get("/", async (req, res) => {
   try {
-    const courses = await Course.find();
-    res.send("Web 172 Week 11 Mongoose Course + JWT");
+    const employees = await Employee.find();
+    res.send(
+      "WebD 172 Final Project, Employee Administration Module for the Program Integrity Project",
+    );
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
 
-//Courses module ====================================================
-app.use("/api/courses", authenticateToken);
+//Employees module ====================================================
+app.use("/api/employees", authenticateToken);
 
-// Get all courses
-app.get("/api/courses", async (req, res) => {
+// Get all employees
+app.get("/api/employees", async (req, res) => {
   try {
-    const courses = await Course.find();
-    res.json(courses);
+    const employees = await Employee.find();
+    res.json(employees);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
 
-//Get a single course by ID
-app.get("/api/courses/:id", async (req, res) => {
+//Get a single employee by ID
+app.get("/api/employees/:id", async (req, res) => {
   try {
-    const course = await Course.findById(req.params.id);
-    if (!course) {
-      return res.status(404).json({ message: "Course not found" });
+    const employee = await Employee.findById(req.params.id);
+    if (!employee) {
+      return res.status(404).json({ message: "Employee not found" });
     }
-    res.json(course);
+    res.json(employee);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
 
-//Create a new course
-app.post("/api/courses", async (req, res) => {
+//Create a new employee
+app.post("/api/employees", requireAdmin, async (req, res) => {
   try {
-    const course = await Course.create({
-      title: req.body.title,
+    const employee = await Employee.create({
+      name: req.body.name,
       department: req.body.department,
-      units: req.body.units,
-      description: req.body.description,
+      position: req.body.position,
+      salary: req.body.salary,
+      hireDate: req.body.hireDate,
+      disabled: req.body.disabled,
     });
-    res.status(201).json(course);
+    res.status(201).json(employee);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 });
 
-// Patch a course by ID -- Enables and disables a course by ID
-app.patch("/api/courses/:id", async (req, res) => {
+// Patch an employee by ID -- Enables and disables an employee by ID
+app.patch("/api/employees/:id", requireAdmin, async (req, res) => {
   try {
     if (typeof req.body.disabled !== "boolean") {
       return res.status(400).json({
@@ -102,54 +107,59 @@ app.patch("/api/courses/:id", async (req, res) => {
       });
     }
 
-    const updatedCourse = await Course.findByIdAndUpdate(
+    const updatedEmployee = await Employee.findByIdAndUpdate(
       req.params.id,
       { $set: { disabled: req.body.disabled } },
       { new: true, runValidators: true },
     );
 
-    if (!updatedCourse) {
+    if (!updatedEmployee) {
       return res.status(404).json({
-        message: "Course not found",
+        message: "Employee not found",
       });
     }
 
-    res.json(updatedCourse);
+    res.json(updatedEmployee);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 });
 
-//Update a course by ID
-app.put("/api/courses/:id", async (req, res) => {
+//Update an employee by ID
+app.put("/api/employees/:id", requireAdmin, async (req, res) => {
   try {
-    const updatedCourse = await Course.findByIdAndUpdate(
+    const updatedEmployee = await Employee.findByIdAndUpdate(
       req.params.id,
       {
-        title: req.body.title,
+        name: req.body.name,
         department: req.body.department,
-        units: req.body.units,
-        description: req.body.description,
+        position: req.body.position,
+        salary: req.body.salary,
+        hireDate: req.body.hireDate,
+        disabled: req.body.disabled,
       },
       { new: true, runValidators: true },
     );
-    if (!updatedCourse) {
-      return res.status(404).json({ message: "Course not found" });
+    if (!updatedEmployee) {
+      return res.status(404).json({ message: "Employee not found" });
     }
-    res.json(updatedCourse);
+    res.json(updatedEmployee);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 });
 
-//Delete a course by ID
-app.delete("/api/courses/:id", async (req, res) => {
+//Delete an employee by ID
+app.delete("/api/employees/:id", requireAdmin, async (req, res) => {
   try {
-    const deletedCourse = await Course.findByIdAndDelete(req.params.id);
-    if (!deletedCourse) {
-      return res.status(404).json({ message: "Course not found" });
+    const deletedEmployee = await Employee.findByIdAndDelete(req.params.id);
+    if (!deletedEmployee) {
+      return res.status(404).json({ message: "Employee not found" });
     }
-    res.json({ message: "Course deleted successfully", course: deletedCourse });
+    res.json({
+      message: "Employee deleted successfully",
+      employee: deletedEmployee,
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -167,6 +177,12 @@ app.post("/api/register", async (req, res) => {
       });
     }
 
+    // Reserve the administrator email
+    if (String(email).trim().toLowerCase() === "admin@email.com") {
+      return res.status(403).json({
+        message: "This email is reserved.",
+      });
+    }
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {

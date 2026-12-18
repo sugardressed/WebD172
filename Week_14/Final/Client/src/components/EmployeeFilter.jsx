@@ -1,22 +1,22 @@
-function CourseFilter({ currentFilter, onFilterChange }) {
-  function showAllCourses() {
+function EmployeeFilter({ currentFilter, onFilterChange }) {
+  function showAllEmployees() {
     onFilterChange("all");
   }
 
-  function showActiveCourses() {
+  function showActiveEmployees() {
     onFilterChange("active");
   }
 
-  function showDisabledCourses() {
+  function showDisabledEmployees() {
     onFilterChange("disabled");
   }
 
   return (
-    <div className="course-filters" aria-label="Course filters">
+    <div className="employee-filters" aria-label="Employee filters">
       <button
         type="button"
         className={currentFilter === "all" ? "active-filter" : ""}
-        onClick={showAllCourses}
+        onClick={showAllEmployees}
       >
         All
       </button>
@@ -24,7 +24,7 @@ function CourseFilter({ currentFilter, onFilterChange }) {
       <button
         type="button"
         className={currentFilter === "active" ? "active-filter" : ""}
-        onClick={showActiveCourses}
+        onClick={showActiveEmployees}
       >
         Available
       </button>
@@ -32,7 +32,7 @@ function CourseFilter({ currentFilter, onFilterChange }) {
       <button
         type="button"
         className={currentFilter === "disabled" ? "active-filter" : ""}
-        onClick={showDisabledCourses}
+        onClick={showDisabledEmployees}
       >
         Not Available
       </button>
@@ -40,4 +40,4 @@ function CourseFilter({ currentFilter, onFilterChange }) {
   );
 }
 
-export default CourseFilter;
+export default EmployeeFilter;

@@ -1,42 +1,47 @@
 require("dotenv").config();
 
 const mongoose = require("mongoose");
-const Course = require("./models/Course");
+const Employee = require("./models/Employee");
 
-const courses = [
+const employees = [
   {
-    title: "HTML and CSS",
-    department: "WEBD",
-    units: 3,
-    description: "Beginning web page development.",
+    name: "Alice Johnson",
+    department: "Engineering",
+    position: "Software Engineer",
+    salary: 90000,
+    hireDate: new Date("2020-03-15"),
     disabled: false,
   },
   {
-    title: "JavaScript for Web Development",
-    department: "WEBD",
-    units: 3,
-    description: "Client-side JavaScript fundamentals.",
-    disabled: true,
-  },
-  {
-    title: "Full Stack JavaScript",
-    department: "WEBD",
-    units: 3,
-    description: "Node, Express, React, MongoDB, and full-stack development.",
+    name: "Bob Smith",
+    department: "Marketing",
+    position: "Marketing Specialist",
+    salary: 60000,
+    hireDate: new Date("2019-07-20"),
     disabled: false,
   },
   {
-    title: "Mongoose",
-    department: "WEBD",
-    units: 3,
-    description: "Introduction to Mongoose.",
+    name: "Charlie Brown",
+    department: "Sales",
+    position: "Sales Associate",
+    salary: 50000,
+    hireDate: new Date("2021-01-10"),
     disabled: false,
   },
   {
-    title: "Postman 101",
-    department: "WEBD",
-    units: 3,
-    description: "Handle JSON request methods.",
+    name: "David Wilson",
+    department: "Engineering",
+    position: "DevOps Engineer",
+    salary: 95000,
+    hireDate: new Date("2020-11-05"),
+    disabled: false,
+  },
+  {
+    name: "Eve Davis",
+    department: "Marketing",
+    position: "Marketing Manager",
+    salary: 80000,
+    hireDate: new Date("2018-05-15"),
     disabled: true,
   },
 ];
@@ -47,8 +52,8 @@ async function seedDatabase() {
       process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/mongooseCourseDemo",
     );
 
-    await Course.deleteMany({});
-    await Course.insertMany(courses);
+    await Employee.deleteMany({});
+    await Employee.insertMany(employees);
 
     console.log("Database seeded successfully");
   } catch (error) {
