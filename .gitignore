@@ -7,3 +7,5 @@ codeReminder.txt
 AGENTS.md
 .postman
 postman/
+atlas-credentials.env
+db.js
