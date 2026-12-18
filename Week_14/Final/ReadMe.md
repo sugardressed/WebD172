@@ -14,8 +14,8 @@ I am using two types of users:
 
 ## Instructions
 Production URL: 
-Use user name and password "demo" to enter as regular user.
-Use user name and password "admin" to enter as admin user.
+Use user name "demo@email.com" and password "demo" to enter as regular user.
+Use user name: "admin@email.com" and password "admin" to enter as admin user.
 
 ## Installation
 
@@ -48,7 +48,3 @@ Use user name and password "admin" to enter as admin user.
 - Mongo DB Atlas
 - Vercel
 - 
- 
-
-
-

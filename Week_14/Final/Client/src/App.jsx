@@ -216,8 +216,8 @@ if (path === "/register") {
   return (
     <main className="app">
       <Header />
-      <a href="/login">Back to log in</a>
       <RegisterForm onAddUser={addUser} />
+      
       <Footer />
     </main>
   );
@@ -229,7 +229,6 @@ if (!token) {
     <main className="app">
       <Header />
       <LoginForm />
-      <a href="/register">Register New User</a>
       <Footer />
     </main>
   );
@@ -248,8 +247,10 @@ if (!token) {
   if (errorMessage !== "") {
     return (
       <main className="app">
-        <Header />
-        <LogoutButton />
+        <div className="dashboard-header">
+          <Header />
+          <LogoutButton />
+        </div>
         <p className="error-message">{errorMessage}</p>
       </main>
     );
@@ -260,29 +261,44 @@ if (!token) {
   
   
   return (
-    <main className="app">
-      <Header />
-      <LogoutButton />
-      <CourseSearch search={search} 
-      onSearchChange={setSearch}/>
+    <main className="app dashboard">
+      <div className="dashboard-header">
+        <Header />
+        <LogoutButton />
+      </div>
 
-      <CourseForm onAddCourse={addCourse} />
+      <div className="dashboard-layout">
+        <div className="dashboard-search">
+          <CourseSearch search={search} onSearchChange={setSearch} />
+        </div>
 
-      <CourseSummary
-        disabledCount={disabledCount}
-        totalCount={totalCount}
-      />
+        <details className="new-course-panel" open>
+          <summary className="new-course-toggle">
+            <span>New Course</span>
+            <span className="pin-label" role="img" aria-label="Pin" title="Pin">📌</span>
+            <span className="unpin-label" role="img" aria-label="Unpin" title="Unpin">📌</span>
+          </summary>
+          <CourseForm onAddCourse={addCourse} />
+        </details>
 
-      <CourseFilter
-        currentFilter={filter}
-        onFilterChange={setFilter}
-      />
+        <div className="dashboard-results">
+          <CourseSummary
+            disabledCount={disabledCount}
+            totalCount={totalCount}
+          />
 
-      <CourseList
-        courses={displayedCourses}
-        onToggleCourse={toggleCourse}
-        onDeleteCourse={deleteCourse}
-      />
+          <CourseFilter
+            currentFilter={filter}
+            onFilterChange={setFilter}
+          />
+
+          <CourseList
+            courses={displayedCourses}
+            onToggleCourse={toggleCourse}
+            onDeleteCourse={deleteCourse}
+          />
+        </div>
+      </div>
       <Footer />
     </main>
   );

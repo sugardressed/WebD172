@@ -6,7 +6,7 @@ function LogoutButton() {
 
   return (
     <button className="logout-button" type="button" onClick={handleLogout}>
-      Log out
+      Log Out
     </button>
   );
 }

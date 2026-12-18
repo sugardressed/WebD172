@@ -28,8 +28,6 @@ function CourseForm({ onAddCourse }) {
 
   return (
     <form className="course-form" onSubmit={handleSubmit}>
-      <h2>New Course</h2>
-
       <div className="course-form-row">
         <div className="course-form-field">
         <label htmlFor="courseTitle">Course name</label>
