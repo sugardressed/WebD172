@@ -10,9 +10,11 @@ import './App.css'
 import RegisterForm from "./components/register.jsx";
 import LoginForm from "./components/login.jsx";
 import LogoutButton from "./components/logout.jsx";
+import { API_BASE_URL } from "./apiConfig.js";
 
 
-const API_URL="http://localhost:3000/api/employees";
+const API_URL = `${API_BASE_URL}/api/employees`;
+const REGISTER_PATH = `${import.meta.env.BASE_URL}register`;
 
 async function fetchEmployees(url, token, options = {}) {
   const response = await fetch(url, {
@@ -25,7 +27,7 @@ async function fetchEmployees(url, token, options = {}) {
 
   if (response.status === 401) {
     sessionStorage.removeItem("token");
-    window.location.replace("/login");
+    window.location.replace(`${import.meta.env.BASE_URL}login`);
   }
 
   return response;
@@ -56,7 +58,7 @@ function App() {
 
 // This method catch the API_URL
   useEffect(() => {
-    if (!token || path === "/register") {
+    if (!token || path === REGISTER_PATH) {
       return;
     }
 
@@ -67,7 +69,7 @@ function App() {
         setIsAdmin(false);
 
         const profileResponse = await fetchEmployees(
-          "http://localhost:3000/api/profile",
+          `${API_BASE_URL}/api/profile`,
           token
         );
 
@@ -213,7 +215,7 @@ setEmployees(updatedEmployees);
 
 // Regisiter Page
 async function addUser(name, email, password) {
-  const response = await fetch("http://localhost:3000/api/register", {
+  const response = await fetch(`${API_BASE_URL}/api/register`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -230,7 +232,7 @@ async function addUser(name, email, password) {
   return data.message;
 }
 
-if (path === "/register") {
+if (path === REGISTER_PATH) {
   return (
     <main className="app">
       <Header />

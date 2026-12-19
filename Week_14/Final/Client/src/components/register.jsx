@@ -81,7 +81,7 @@ function RegisterForm({ onAddUser }) {
         <button type="submit" disabled={isSubmitting}>
   {isSubmitting ? "Registering…" : "Register"}
 </button>
-<a className="register-link" href="/login">Back to Log In</a>
+<a className="register-link" href={`${import.meta.env.BASE_URL}login`}>Back to Log In</a>
 <p role="status">{statusMessage}</p>
       </div>
     </form>

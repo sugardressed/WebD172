@@ -20,7 +20,7 @@ const PORT = process.env.PORT || 3000;
 // Added to connect to the Client
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
   }),
 );
 
@@ -281,6 +281,10 @@ app.get("/api/profile", authenticateToken, async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+const server = express();
+
+server.use(process.env.APP_BASE_PATH || "/", app);
+
+server.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });

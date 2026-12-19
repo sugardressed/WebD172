@@ -1,7 +1,7 @@
 function LogoutButton() {
   function handleLogout() {
     sessionStorage.removeItem("token");
-    window.location.replace("/login");
+    window.location.replace(`${import.meta.env.BASE_URL}login`);
   }
 
   return (
